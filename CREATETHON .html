@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>QuizTime – Daydream Edition</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #c9e7ff, #f9dfff, #ffe8c7);
+      background-size: 300% 300%;
+      animation: dreamyBG 12s ease infinite;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    @keyframes dreamyBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      padding: 35px;
+      border-radius: 25px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      width: 480px;
+      text-align: center;
+      animation: fadeIn 1.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    h1 {
+      font-size: 32px;
+      color: #3c3c3c;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #555;
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      margin: 12px 0;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+
+    button {
+      padding: 14px 30px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7b9aff, #a06bff);
+      color: white;
+      cursor: pointer;
+      font-size: 17px;
+      margin-top: 18px;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .option {
+      background: #eef3ff;
+      padding: 12px;
+      border-radius: 12px;
+      margin: 10px 0;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .option:hover {
+      background: #d8e1ff;
+    }
+  </style>
+</head>
+<body>
+
+<!-- FRONT PAGE -->
+<div class="container" id="startPage">
+  <h1>☁️ Daydream QuizTime</h1>
+  <p>Float into your dreamworld of questions. Enter your details to begin!</p>
+  <input type="text" id="username" placeholder="Enter your name" />
+  <input type="email" id="usermail" placeholder="Enter your email" />
+  <button onclick="startQuiz()">Begin Dreamy Quiz ✨</button>
+</div>
+
+<!-- QUIZ PAGE -->
+<div class="container" id="quizPage" style="display:none;">
+  <h2 id="question">Question text</h2>
+  <div id="options"></div>
+  <button onclick="nextQuestion()">Next →</button>
+</div>
+
+<!-- THANK YOU PAGE -->
+<div class="container" id="thankYouPage" style="display:none;">
+  <h1>🌈 👏Thank You 👏, Dreamer!</h1>
+  <h3 id="thankUser"></h3>
+  <p>Your magical journey through the clouds of curiosity is complete.</p>
+</div>
+
+<script>
+  const quizData = [
+      { q: "Which planet is known as the Red Planet?", opts: ["Earth", "Mars", "Jupiter", "Venus"], ans: 1 },
+      { q: "What is the capital of France?", opts: ["London", "Berlin", "Paris", "Rome"], ans: 2 },
+      { q: "Which gas do plants absorb?", opts: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Helium"], ans: 2 },
+      { q: "How many continents are there?", opts: ["5", "6", "7", "8"], ans: 2 },
+      { q: "Who wrote 'Hamlet'?", opts: ["Shakespeare", "Tolstoy", "Mark Twain", "Homer"], ans: 0 },
+      { q: "Fastest land animal?", opts: ["Lion", "Cheetah", "Horse", "Tiger"], ans: 1 },
+      { q: "Largest ocean?", opts: ["Atlantic", "Indian", "Arctic", "Pacific"], ans: 3 },
+      { q: "H2O is the chemical formula for?", opts: ["Salt", "Water", "Oxygen", "Hydrogen"], ans: 1 },
+      { q: "Which is the tallest mountain?", opts: ["K2", "Everest", "Kangchenjunga", "Makalu"], ans: 1 },
+      { q: "What is the boiling point of water?", opts: ["50°C", "100°C", "150°C", "200°C"], ans: 1 }
+    ];
+
+  let index = 0;
+  let score = 0;
+  let selected = null;
+  let userName = "";
+
+  function startQuiz() {
+    const name = document.getElementById("username").value;
+    const mail = document.getElementById("usermail").value;
+
+    if (!name || !mail) return alert("Please fill all details!");
+
+    userName = name;
+    document.getElementById("startPage").style.display = "none";
+    document.getElementById("quizPage").style.display = "block";
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+      const q = quizData[index];
+      document.getElementById("question").innerText = q.q;
+      const optionsDiv = document.getElementById("options");
+
+      optionsDiv.innerHTML = "";
+      selected = null;
+
+      q.opts.forEach((opt, i) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerText = opt;
+        div.onclick = () => {
+          selected = i;
+          document.querySelectorAll('.option').forEach(o => o.style.background = '#eef3ff');
+          div.style.background = '#cfd8ff';
+        };
+        optionsDiv.appendChild(div);
+      });
+  }
+
+  function nextQuestion() {
+    if (selected === null) return alert("Please select an option!");
+
+    if (selected === quizData[index].ans) score++;
+
+    index++;
+
+    if (index < quizData.length) {
+      loadQuestion();
+    } else {
+      document.getElementById("quizPage").style.display = "none";
+      document.getElementById("thankUser").innerText = `${userName}, your score is ${score} / ${quizData.length}`;
+      document.getElementById("thankYouPage").style.display = "block";
+    }
+  }
+</script>
+
+</body>
+</html>
